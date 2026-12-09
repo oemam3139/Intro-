@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>متابعة مشروع شات بوت المنهج (Google Colab)</title>
+    <style>
+        /* المتغيرات اللونية للوضع النهاري والليلي */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-hover: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --emerald: #10b981;
+            --emerald-soft: #ecfdf5;
+            --emerald-border: #a7f3d0;
+            --danger: #e11d48;
+            --danger-soft: #fff1f2;
+            --shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        html.dark {
+            --bg-body: #090d16;
+            --bg-card: #111827;
+            --bg-subtle: #1e293b;
+            --bg-hover: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #1f2937;
+            --primary: #6366f1;
+            --primary-hover: #818cf8;
+            --primary-soft: rgba(99, 102, 241, 0.15);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.12);
+            --emerald-border: rgba(16, 185, 129, 0.35);
+            --danger: #fb7185;
+            --danger-soft: rgba(244, 63, 94, 0.15);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 48px;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* الهيدر العلوي */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title h1 {
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .brand-title p {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .icon-btn {
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* المحتوى الرئيسي */
+        main {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* بطاقة ملخص الإنجاز */
+        .hero-card {
+            background: linear-gradient(135deg, #4338ca 0%, #3730a3 55%, #0e7490 100%);
+            color: #ffffff;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(67, 56, 202, 0.25);
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .hero-title {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .hero-subtitle {
+            font-size: 13px;
+            color: #e0e7ff;
+            margin-top: 2px;
+        }
+
+        .percent-box {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            padding: 10px 14px;
+            text-align: center;
+            min-width: 78px;
+        }
+
+        .percent-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: #6ee7b7;
+            line-height: 1.2;
+        }
+
+        .percent-label {
+            font-size: 11px;
+            color: #e0e7ff;
+        }
+
+        /* شريط التقدم */
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #34d399, #6ee7b7);
+            border-radius: 999px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hero-motivation {
+            font-size: 12px;
+            color: #a5f3fc;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-export {
+            flex: 1;
+            min-width: 150px;
+            background-color: #ffffff;
+            color: #3730a3;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+
+        .btn-export:active {
+            transform: scale(0.97);
+        }
+
+        /* شريط التصفية وإعادة الضبط */
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tabs {
+            display: flex;
+            background-color: var(--bg-subtle);
+            padding: 4px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            gap: 4px;
+        }
+
+        .filter-tab {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-tab.active {
+            background-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-reset {
+            background-color: var(--danger-soft);
+            color: var(--danger);
+            border: 1px solid transparent;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 9px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.15s ease;
+        }
+
+        .btn-reset:active {
+            transform: scale(0.95);
+        }
+
+        /* بانر تأكيد التصفير (بديل غير معطل لـ window.confirm) */
+        .reset-banner {
+            display: none;
+            background-color: var(--danger-soft);
+            border: 1px solid var(--danger);
+            border-radius: 14px;
+            padding: 12px 14px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .reset-banner.show {
+            display: flex;
+        }
+
+        .reset-banner-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--danger);
+        }
+
+        .reset-banner-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-confirm-yes {
+            background-color: var(--danger);
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-confirm-no {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* بطاقات المراحل */
+        .phases-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .phase-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: border-color 0.25s ease, background-color 0.25s ease;
+        }
+
+        .phase-card.phase-complete {
+            border-color: var(--emerald-border);
+            background-color: var(--emerald-soft);
+        }
+
+        .phase-header {
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .phase-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .phase-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background-color: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .phase-complete .phase-num {
+            background-color: var(--emerald);
+            color: #ffffff;
+        }
+
+        .phase-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .phase-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .phase-badge {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background-color: var(--bg-subtle);
+            color: var(--text-muted);
+        }
+
+        .phase-complete .phase-badge {
+            background-color: var(--emerald);
+            color: #ffffff;
+        }
+
+        .chevron {
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+            transition: transform 0.2s ease;
+        }
+
+        .phase-card.collapsed .chevron {
+            transform: rotate(180deg);
+        }
+
+        .phase-body {
+            padding: 0 14px 14px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .phase-card.collapsed .phase-body {
+            display: none;
+        }
+
+        /* عنصر المهمة */
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 13px;
+            background-color: var(--bg-body);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.2s ease;
+        }
+
+        .task-item:active {
+            transform: scale(0.99);
+        }
+
+        .task-item.done {
+            opacity: 0.72;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            border: 2px solid var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+            background-color: var(--bg-card);
+            transition: all 0.2s ease;
+        }
+
+        .task-item.done .checkbox {
+            background-color: var(--emerald);
+            border-color: var(--emerald);
+            color: #ffffff;
+        }
+
+        .task-text {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .task-item.done .task-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* ملاحظة سريعة لكل مرحلة */
+        .phase-note-wrap {
+            margin-top: 4px;
+        }
+
+        .phase-note-input {
+            width: 100%;
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .phase-note-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* بطاقة الملاحظات العامة */
+        .notes-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .notes-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .notes-title {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .saved-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--emerald);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .saved-tag.visible {
+            opacity: 1;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            min-height: 90px;
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 13px;
+            resize: vertical;
+            outline: none;
+        }
+
+        .notes-textarea:focus {
+            border-color: var(--primary);
+        }
+
+        /* رسالة التنبيه العائمة (Toast) */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: #1e293b;
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 50;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px 16px;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 700;
+            background-color: var(--bg-card);
+            border-radius: 16px;
+            border: 1px dashed var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <header>
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                </div>
+                <div class="brand-title">
+                    <h1>متابعة مشروع شات بوت المنهج</h1>
+                    <p>Google Colab • Python • RAG</p>
+                </div>
+            </div>
+
+            <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="تبديل المظهر">
+                <svg id="iconSun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg id="iconMoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- المحتوى -->
+    <main class="container">
+        <!-- بطاقة التقدم -->
+        <section class="hero-card">
+            <div class="hero-top">
+                <div>
+                    <span class="hero-badge">خطة تنفيذ المشروع</span>
+                    <div class="hero-title">نسبة الإنجاز الكلية</div>
+                    <div class="hero-subtitle">أنجزت <strong id="doneCount">0</strong> من أصل <strong id="totalCount">18</strong> مهمة</div>
+                </div>
+                <div class="percent-box">
+                    <div class="percent-value" id="percentText">0%</div>
+                    <div class="percent-label">مكتمل</div>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="hero-motivation" id="motivationMsg">ابدأ بالمرحلة الأولى: تجميع ورفع ملفات المنهج على Drive</div>
+
+            <div class="hero-actions">
+                <button type="button" class="btn-export" id="exportBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>تصدير التقدم (نسخ الملخص)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- شريط التصفية وإعادة الضبط -->
+        <section class="controls-bar">
+            <div class="filter-tabs" role="tablist">
+                <button type="button" class="filter-tab active" data-filter="all">الكل</button>
+                <button type="button" class="filter-tab" data-filter="remaining">المتبقي</button>
+                <button type="button" class="filter-tab" data-filter="completed">المكتمل</button>
+            </div>
+
+            <button type="button" class="btn-reset" id="resetTriggerBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                <span>إعادة ضبط</span>
+            </button>
+        </section>
+
+        <!-- بانر تأكيد إعادة الضبط -->
+        <section class="reset-banner" id="resetBanner">
+            <span class="reset-banner-text">هل تريد تصفير جميع المهام والبدء من 0%؟</span>
+            <div class="reset-banner-btns">
+                <button type="button" class="btn-confirm-yes" id="confirmResetYes">نعم، صفّر</button>
+                <button type="button" class="btn-confirm-no" id="confirmResetNo">إلغاء</button>
+            </div>
+        </section>
+
+        <!-- قائمة المراحل الـ 7 -->
+        <section class="phases-list" id="phasesContainer"></section>
+
+        <!-- ملاحظات المشروع العامة -->
+        <section class="notes-card">
+            <div class="notes-header">
+                <span class="notes-title">ملاحظات المشروع العامة</span>
+                <span class="saved-tag" id="savedTag">✓ تم الحفظ</span>
+            </div>
+            <textarea class="notes-textarea" id="generalNotes" placeholder="اكتب هنا رابط فولدر Google Drive، أو اسم الموديل، أو أي ملاحظات تهم فريق المشروع..."></textarea>
+        </section>
+    </main>
+
+    <!-- إشعار Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // المهام الـ 18 مقسمة على 7 مراحل بالضبط
+        const DEFAULT_TASKS = [
+            // المرحلة 1
+            { id: 1, phase: 1, phaseTitle: "المرحلة 1: التجهيز ورفع الداتا على Drive", text: "تجميع كل ملفات المنهج (محاضرات PDF، شيتات المسائل، ملخصات)" },
+            { id: 2, phase: 1, phaseTitle: "المرحلة 1: التجهيز ورفع الداتا على Drive", text: "التأكد إن ملفات الـ PDF نصوص قابلة للنسخ (Selectable Text) وليست صوراً" },
+            { id: 3, phase: 1, phaseTitle: "المرحلة 1: التجهيز ورفع الداتا على Drive", text: "رفع الملفات في فولدر مخصص على Google Drive وتسميتها بأسماء واضحة (مثل Lecture_1.pdf)" },
+
+            // المرحلة 2
+            { id: 4, phase: 2, phaseTitle: "المرحلة 2: تجهيز بيئة Google Colab", text: "فتح Notebook جديد على Google Colab وربطه بـ Google Drive (Mount Drive)" },
+            { id: 5, phase: 2, phaseTitle: "المرحلة 2: تجهيز بيئة Google Colab", text: "تثبيت المكتبات داخل Colab (!pip install google-genai langchain pypdf faiss-cpu streamlit)" },
+            { id: 6, phase: 2, phaseTitle: "المرحلة 2: تجهيز بيئة Google Colab", text: "استخراج مفتاح Gemini API المجاني من Google AI Studio وحفظه في Colab Secrets" },
+
+            // المرحلة 3
+            { id: 7, phase: 3, phaseTitle: "المرحلة 3: بناء محرك قراءة المنهج", text: "كتابة سكريبت لاستخراج النصوص من الـ PDFs مع الاحتفاظ باسم الملف ورقم الصفحة" },
+            { id: 8, phase: 3, phaseTitle: "المرحلة 3: بناء محرك قراءة المنهج", text: "تقسيم النصوص لفقرات صغيرة متداخلة (Chunking) لضمان دقة البحث" },
+            { id: 9, phase: 3, phaseTitle: "المرحلة 3: بناء محرك قراءة المنهج", text: "تحويل الفقرات لـ Embeddings وحفظ قاعدة بيانات FAISS مباشرة على Google Drive" },
+
+            // المرحلة 4
+            { id: 10, phase: 4, phaseTitle: "المرحلة 4: بناء عقل الشات بوت", text: "ربط سؤال الطالب بقاعدة البيانات لجلب أقرب 3 أو 4 فقرات للموضوع" },
+            { id: 11, phase: 4, phaseTitle: "المرحلة 4: بناء عقل الشات بوت", text: "كتابة System Prompt صارم يلزم البوت بالإجابة من المنهج فقط مع شرح خطوات الحل وذكر رقم الصفحة" },
+
+            // المرحلة 5
+            { id: 12, phase: 5, phaseTitle: "المرحلة 5: تشغيل الواجهة أونلاين", text: "كتابة كود واجهة الشات بـ Streamlit وحفظه كملف app.py على Colab" },
+            { id: 13, phase: 5, phaseTitle: "المرحلة 5: تشغيل الواجهة أونلاين", text: "فتح رابط عام (Public URL) للواجهة باستخدام ngrok أو localtunnel لتشغيل الشات في المتصفح" },
+
+            // المرحلة 6
+            { id: 14, phase: 6, phaseTitle: "المرحلة 6: الاختبار والتقييم", text: "اختبار الأسئلة المباشرة والتعريفات من قلب المنهج" },
+            { id: 15, phase: 6, phaseTitle: "المرحلة 6: الاختبار والتقييم", text: "اختبار حل المسائل والتأكد من مطابقة الخطوات لمنهج الدكتور" },
+            { id: 16, phase: 6, phaseTitle: "المرحلة 6: الاختبار والتقييم", text: "اختبار التشتيت (Out-of-Scope) بسؤال خارج المنهج والتأكد من رفض البوت للإجابة" },
+
+            // المرحلة 7
+            { id: 17, phase: 7, phaseTitle: "المرحلة 7: التجهيز للمناقشة", text: "رسم Architecture Diagram يوضح رحلة السؤال من البداية حتى الإجابة" },
+            { id: 18, phase: 7, phaseTitle: "المرحلة 7: التجهيز للمناقشة", text: "تحضير سيناريو العرض (3 أو 4 أسئلة متنوعة للتجربة الحية أمام اللجنة)" }
+        ];
+
+        // حالة التطبيق في الذاكرة (تعمل بسلاسة حتى لو تم حظر localStorage)
+        let appState = {
+            completedIds: [],
+            collapsedPhases: [],
+            phaseNotes: {},
+            generalNote: "",
+            theme: "dark"
+        };
+
+        let currentFilter = "all";
+        const STORAGE_KEY = "rag_colab_tracker_clean_v1";
+
+        // دوال تخزين آمنة محمية بـ try/catch
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === "object") {
+                        appState.completedIds = Array.isArray(parsed.completedIds) ? parsed.completedIds : [];
+                        appState.collapsedPhases = Array.isArray(parsed.collapsedPhases) ? parsed.collapsedPhases : [];
+                        appState.phaseNotes = (parsed.phaseNotes && typeof parsed.phaseNotes === "object") ? parsed.phaseNotes : {};
+                        appState.generalNote = typeof parsed.generalNote === "string" ? parsed.generalNote : "";
+                        appState.theme = parsed.theme === "light" ? "light" : "dark";
+                    }
+                }
+            } catch (e) {
+                // تجاهل خطأ الحظر واستخدام الحالة الافتراضية في الذاكرة
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                // تجاهل في حالة الحظر داخل المعاينة
+            }
+        }
+
+        // تطبيق المظهر (ليلي / نهاري)
+        function applyTheme() {
+            const html = document.documentElement;
+            const iconSun = document.getElementById("iconSun");
+            const iconMoon = document.getElementById("iconMoon");
+
+            if (appState.theme === "dark") {
+                html.classList.add("dark");
+                iconSun.style.display = "block";
+                iconMoon.style.display = "none";
+            } else {
+                html.classList.remove("dark");
+                iconSun.style.display = "none";
+                iconMoon.style.display = "block";
+            }
+        }
+
+        // تحديث شريط التقدم والإحصائيات
+        function updateProgress() {
+            const total = DEFAULT_TASKS.length;
+            const done = appState.completedIds.length;
+            const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+            document.getElementById("doneCount").textContent = done;
+            document.getElementById("totalCount").textContent = total;
+            document.getElementById("percentText").textContent = percent + "%";
+            document.getElementById("progressBar").style.width = percent + "%";
+
+            const msgEl = document.getElementById("motivationMsg");
+            if (percent === 0) {
+                msgEl.textContent = "ابدأ بالمرحلة الأولى: تجميع ورفع ملفات المنهج على Drive";
+            } else if (percent < 35) {
+                msgEl.textContent = "بداية ممتازة! استمر في تجهيز بيئة Colab والملفات";
+            } else if (percent < 70) {
+                msgEl.textContent = "عديت نص الطريق تقريباً، محرك البحث وعقل البوت قربوا يجهزوا";
+            } else if (percent < 100) {
+                msgEl.textContent = "لمسات أخيرة في الاختبار والتجهيز للمناقشة!";
+            } else {
+                msgEl.textContent = "مبروك! أنجزت جميع خطوات المشروع الـ 18 بنجاح 100%";
+            }
+        }
+
+        // بناء ورسم المراحل والمهام
+        function renderPhases() {
+            const container = document.getElementById("phasesContainer");
+            container.innerHTML = "";
+
+            // تجميع المهام حسب المرحلة (1 إلى 7)
+            const phasesMap = new Map();
+            DEFAULT_TASKS.forEach(task => {
+                if (!phasesMap.has(task.phase)) {
+                    phasesMap.set(task.phase, {
+                        phase: task.phase,
+                        title: task.phaseTitle,
+                        tasks: []
+                    });
+                }
+                phasesMap.get(task.phase).tasks.push(task);
+            });
+
+            let renderedCount = 0;
+
+            phasesMap.forEach(group => {
+                const totalInPhase = group.tasks.length;
+                const doneInPhase = group.tasks.filter(t => appState.completedIds.includes(t.id)).length;
+                const isPhaseComplete = doneInPhase === totalInPhase && totalInPhase > 0;
+                const isCollapsed = appState.collapsedPhases.includes(group.phase);
+
+                // تصفية المهام حسب التبويب المختار
+                const visibleTasks = group.tasks.filter(t => {
+                    const isDone = appState.completedIds.includes(t.id);
+                    if (currentFilter === "completed") return isDone;
+                    if (currentFilter === "remaining") return !isDone;
+                    return true;
+                });
+
+                if (visibleTasks.length === 0) {
+                    return;
+                }
+
+                renderedCount++;
+
+                const card = document.createElement("article");
+                card.className = "phase-card" + (isPhaseComplete ? " phase-complete" : "") + (isCollapsed ? " collapsed" : "");
+
+                // رأس بطاقة المرحلة
+                const header = document.createElement("div");
+                header.className = "phase-header";
+                header.innerHTML = `
+                    <div class="phase-title-wrap">
+                        <span class="phase-num">${isPhaseComplete ? "✓" : group.phase}</span>
+                        <h2 class="phase-title">${escapeHtml(group.title)}</h2>
+                    </div>
+                    <div class="phase-meta">
+                        <span class="phase-badge">${doneInPhase}/${totalInPhase}</span>
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                `;
+                header.addEventListener("click", () => togglePhase(group.phase));
+
+                // جسم بطاقة المرحلة
+                const body = document.createElement("div");
+                body.className = "phase-body";
+
+                visibleTasks.forEach(task => {
+                    const isDone = appState.completedIds.includes(task.id);
+                    const item = document.createElement("div");
+                    item.className = "task-item" + (isDone ? " done" : "");
+                    item.setAttribute("role", "checkbox");
+                    item.setAttribute("aria-checked", isDone ? "true" : "false");
+
+                    item.innerHTML = `
+                        <div class="checkbox">
+                            ${isDone ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                        </div>
+                        <div class="task-text">${escapeHtml(task.text)}</div>
+                    `;
+                    item.addEventListener("click", () => toggleTask(task.id));
+                    body.appendChild(item);
+                });
+
+                // حقل ملاحظة سريعة للمرحلة
+                const noteWrap = document.createElement("div");
+                noteWrap.className = "phase-note-wrap";
+                const noteInput = document.createElement("input");
+                noteInput.type = "text";
+                noteInput.className = "phase-note-input";
+                noteInput.placeholder = "ملاحظة سريعة لهذه المرحلة (اختياري)...";
+                noteInput.value = appState.phaseNotes[group.phase] || "";
+                noteInput.addEventListener("input", (e) => {
+                    appState.phaseNotes[group.phase] = e.target.value;
+                    saveState();
+                });
+                noteWrap.appendChild(noteInput);
+                body.appendChild(noteWrap);
+
+                card.appendChild(header);
+                card.appendChild(body);
+                container.appendChild(card);
+            });
+
+            if (renderedCount === 0) {
+                const empty = document.createElement("div");
+                empty.className = "empty-state";
+                empty.textContent = currentFilter === "completed"
+                    ? "لم يتم إنجاز أي مهمة بعد، اضغط على أي مهمة لتحديدها!"
+                    : "رائع! أنجزت جميع المهام المتبقية بالكامل.";
+                container.appendChild(empty);
+            }
+
+            updateProgress();
+        }
+
+        // تبديل حالة المهمة
+        function toggleTask(taskId) {
+            const idx = appState.completedIds.indexOf(taskId);
+            if (idx === -1) {
+                appState.completedIds.push(taskId);
+            } else {
+                appState.completedIds.splice(idx, 1);
+            }
+            saveState();
+            renderPhases();
+        }
+
+        // طي أو فتح المرحلة
+        function togglePhase(phaseNum) {
+            const idx = appState.collapsedPhases.indexOf(phaseNum);
+            if (idx === -1) {
+                appState.collapsedPhases.push(phaseNum);
+            } else {
+                appState.collapsedPhases.splice(idx, 1);
+            }
+            saveState();
+            renderPhases();
+        }
+
+        // تصدير ملخص التقدم ونسخه للحافظة
+        function exportProgressSummary() {
+            const total = DEFAULT_TASKS.length;
+            const done = appState.completedIds.length;
+            const percent = Math.round((done / total) * 100);
+
+            let lines = [];
+            lines.push(`📊 ملخص تقدم مشروع شات بوت المنهج (Google Colab)`);
+            lines.push(`الإنجاز الكلي: ${done}/${total} (${percent}%)`);
+            lines.push(`-----------------------------------`);
+
+            let currentPhase = 0;
+            DEFAULT_TASKS.forEach(task => {
+                if (task.phase !== currentPhase) {
+                    currentPhase = task.phase;
+                    lines.push(`\n🔹 ${task.phaseTitle}`);
+                }
+                const mark = appState.completedIds.includes(task.id) ? "✅" : "⬜";
+                lines.push(`${mark} ${task.text}`);
+            });
+
+            if (appState.generalNote.trim()) {
+                lines.push(`\n📝 ملاحظات عامة:\n${appState.generalNote.trim()}`);
+            }
+
+            const summaryText = lines.join("\n");
+            copyToClipboard(summaryText);
+        }
+
+        // نسخ النص للحافظة بطريقة متوافقة مع الموبايل والـ Iframe
+        function copyToClipboard(text) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+
+            let success = false;
+            try {
+                success = document.execCommand("copy");
+            } catch (e) {
+                success = false;
+            }
+            document.body.removeChild(textarea);
+
+            if (success) {
+                showToast("تم نسخ ملخص التقدم بنجاح! يمكنك لصقه ومشاركته");
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast("تم نسخ ملخص التقدم بنجاح!"))
+                    .catch(() => showToast("تعذر النسخ التلقائي"));
+            } else {
+                showToast("تعذر النسخ التلقائي");
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove("show");
+            }, 2600);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // ربط الأحداث عند تحميل الصفحة
+        document.addEventListener("DOMContentLoaded", () => {
+            loadState();
+            applyTheme();
+
+            // تهيئة حقل الملاحظات العامة
+            const generalNotesEl = document.getElementById("generalNotes");
+            const savedTag = document.getElementById("savedTag");
+            generalNotesEl.value = appState.generalNote;
+
+            let noteTimer = null;
+            generalNotesEl.addEventListener("input", (e) => {
+                appState.generalNote = e.target.value;
+                saveState();
+                savedTag.classList.add("visible");
+                clearTimeout(noteTimer);
+                noteTimer = setTimeout(() => {
+                    savedTag.classList.remove("visible");
+                }, 1400);
+            });
+
+            // زر تبديل المظهر
+            document.getElementById("themeToggleBtn").addEventListener("click", () => {
+                appState.theme = appState.theme === "dark" ? "light" : "dark";
+                saveState();
+                applyTheme();
+            });
+
+            // أزرار التصفية (الكل / المتبقي / المكتمل)
+            document.querySelectorAll(".filter-tab").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".filter-tab").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    currentFilter = btn.getAttribute("data-filter");
+                    renderPhases();
+                });
+            });
+
+            // زر تصدير التقدم
+            document.getElementById("exportBtn").addEventListener("click", exportProgressSummary);
+
+            // أزرار إعادة الضبط (بدون confirm معطل)
+            const resetBanner = document.getElementById("resetBanner");
+            document.getElementById("resetTriggerBtn").addEventListener("click", () => {
+                resetBanner.classList.add("show");
+            });
+
+            document.getElementById("confirmResetNo").addEventListener("click", () => {
+                resetBanner.classList.remove("show");
+            });
+
+            document.getElementById("confirmResetYes").addEventListener("click", () => {
+                appState.completedIds = [];
+                appState.phaseNotes = {};
+                saveState();
+                resetBanner.classList.remove("show");
+                renderPhases();
+                showToast("تم تصفير جميع المهام بنجاح");
+            });
+
+            // رسم القائمة فوراً
+            renderPhases();
+        });
+    </script>
+</body>
+</html>
