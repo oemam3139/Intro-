@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>متابعة مشروع شات بوت المنهج (RAG)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #263349;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-glow: rgba(59, 130, 246, 0.25);
+    --success: #10b981;
+    --success-bg: rgba(16, 185, 129, 0.12);
+    --warning: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px 14px 90px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .badge {
+    background: var(--primary-glow);
+    color: #60a5fa;
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-pct {
+    color: var(--success);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: #0f172a;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    width: 0%;
+    transition: width 0.3s ease;
+    border-radius: 999px;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .btn-filter {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .btn-filter.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .phase-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .phase-card.completed-phase {
+    border-color: rgba(16, 185, 129, 0.45);
+  }
+  .phase-header {
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    background: rgba(255,255,255,0.02);
+    user-select: none;
+  }
+  .phase-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #f1f5f9;
+  }
+  .phase-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .phase-count {
+    background: #0f172a;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .completed-phase .phase-count {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+  .task-list {
+    padding: 6px 12px 12px;
+    border-top: 1px solid rgba(51, 65, 85, 0.5);
+  }
+  .task-list.hidden { display: none; }
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 4px;
+  }
+  .task-item:active { background: var(--card-hover); }
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    border-radius: 7px;
+    border: 2px solid #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    transition: all 0.2s;
+    background: #0f172a;
+  }
+  .task-item.done .checkbox {
+    background: var(--success);
+    border-color: var(--success);
+  }
+  .checkbox svg {
+    width: 14px;
+    height: 14px;
+    stroke: #fff;
+    stroke-width: 3;
+    fill: none;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: all 0.15s;
+  }
+  .task-item.done .checkbox svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .task-text {
+    font-size: 0.88rem;
+    color: #e2e8f0;
+    transition: color 0.2s;
+  }
+  .task-item.done .task-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .notes-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 16px;
+  }
+  .notes-box label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #cbd5e1;
+  }
+  textarea {
+    width: 100%;
+    min-height: 85px;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.85rem;
+    resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: var(--primary); }
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    z-index: 100;
+  }
+  .btn-action {
+    flex: 1;
+    max-width: 220px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-share {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-reset {
+    background: #1e293b;
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    max-width: 130px;
+  }
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--success);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s;
+    z-index: 200;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast">تم النسخ بنجاح!</div>
+
+<div class="header">
+  <div class="header-top">
+    <h1>شات بوت المنهج (RAG)</h1>
+    <span class="badge">Google Colab</span>
+  </div>
+  <div class="progress-info">
+    <span id="progress-label">0 من 18 مهمة مكتملة</span>
+    <span id="progress-pct" class="progress-pct">0%</span>
+  </div>
+  <div class="progress-bar-bg">
+    <div id="progress-fill" class="progress-bar-fill"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn-filter active" onclick="setFilter('all', this)">الكل (18)</button>
+  <button class="btn-filter" onclick="setFilter('pending', this)">المتبقي</button>
+  <button class="btn-filter" onclick="setFilter('done', this)">المكتمل</button>
+</div>
+
+<div id="phases-container"></div>
+
+<div class="notes-box">
+  <label for="project-notes">ملاحظات المشروع / روابط Colab & Drive:</label>
+  <textarea id="project-notes" placeholder="اكتب هنا رابط الـ Colab Notebook أو أسماء ملفات المنهج..." oninput="saveNotes()"></textarea>
+</div>
+
+<div class="bottom-bar">
+  <button class="btn-action btn-share" onclick="copyReport()">نسخ تقرير التقدم</button>
+  <button class="btn-action btn-reset" onclick="resetAll()">تصفير الكل</button>
+</div>
+
+<script>
+const PHASES = [
+  {
+    title: "المرحلة 1: التجهيز ورفع الداتا على Drive",
+    tasks: [
+      { id: "1", text: "تجميع كل ملفات المنهج (محاضرات PDF، شيتات المسائل، ملخصات)" },
+      { id: "2", text: "التأكد إن ملفات الـ PDF نصوص قابلة للنسخ (Selectable Text) وليست صوراً" },
+      { id: "3", text: "رفع الملفات في فولدر مخصص على Google Drive وتسميتها بأسماء واضحة (مثل Lecture_1.pdf)" }
+    ]
+  },
+  {
+    title: "المرحلة 2: تجهيز بيئة Google Colab",
+    tasks: [
+      { id: "4", text: "فتح Notebook جديد على Google Colab وربطه بـ Google Drive (Mount Drive)" },
+      { id: "5", text: "تثبيت المكتبات داخل Colab (!pip install google-genai langchain pypdf faiss-cpu streamlit)" },
+      { id: "6", text: "استخراج مفتاح Gemini API المجاني من Google AI Studio وحفظه في Colab Secrets" }
+    ]
+  },
+  {
+    title: "المرحلة 3: بناء محرك قراءة المنهج",
+    tasks: [
+      { id: "7", text: "كتابة سكريبت لاستخراج النصوص من الـ PDFs مع الاحتفاظ باسم الملف ورقم الصفحة" },
+      { id: "8", text: "تقسيم النصوص لفقرات صغيرة متداخلة (Chunking) لضمان دقة البحث" },
+      { id: "9", text: "تحويل الفقرات لـ Embeddings وحفظ قاعدة بيانات FAISS مباشرة على Google Drive" }
+    ]
+  },
+  {
+    title: "المرحلة 4: بناء عقل الشات بوت",
+    tasks: [
+      { id: "10", text: "ربط سؤال الطالب بقاعدة البيانات لجلب أقرب 3 أو 4 فقرات للموضوع" },
+      { id: "11", text: "كتابة System Prompt صارم يلزم البوت بالإجابة من المنهج فقط مع شرح خطوات الحل وذكر رقم الصفحة" }
+    ]
+  },
+  {
+    title: "المرحلة 5: تشغيل الواجهة أونلاين",
+    tasks: [
+      { id: "12", text: "كتابة كود واجهة الشات بـ Streamlit وحفظه كملف app.py على Colab" },
+      { id: "13", text: "فتح رابط عام (Public URL) للواجهة باستخدام ngrok أو localtunnel لتشغيل الشات في المتصفح" }
+    ]
+  },
+  {
+    title: "المرحلة 6: الاختبار والتقييم",
+    tasks: [
+      { id: "14", text: "اختبار الأسئلة المباشرة والتعريفات من قلب المنهج" },
+      { id: "15", text: "اختبار حل المسائل والتأكد من مطابقة الخطوات لمنهج الدكتور" },
+      { id: "16", text: "اختبار التشتيت (Out-of-Scope) بسؤال خارج المنهج والتأكد من رفض البوت للإجابة" }
+    ]
+  },
+  {
+    title: "المرحلة 7: التجهيز للمناقشة",
+    tasks: [
+      { id: "17", text: "رسم Architecture Diagram يوضح رحلة السؤال من البداية حتى الإجابة" },
+      { id: "18", text: "تحضير سيناريو العرض (3 أو 4 أسئلة متنوعة للتجربة الحية أمام اللجنة)" }
+    ]
+  }
+];
+
+let state = JSON.parse(localStorage.getItem('omar_rag_tracker_v1') || '{}');
+let collapsed = {};
+let currentFilter = 'all';
+
+function saveState() {
+  localStorage.setItem('omar_rag_tracker_v1', JSON.stringify(state));
+}
+
+function toggleTask(id) {
+  state[id] = !state[id];
+  saveState();
+  render();
+}
+
+function togglePhase(idx) {
+  collapsed[idx] = !collapsed[idx];
+  render();
+}
+
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function saveNotes() {
+  localStorage.setItem('omar_rag_notes_v1', document.getElementById('project-notes').value);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function copyReport() {
+  let total = 0, done = 0;
+  let lines = ["تقرير تقدم مشروع شات بوت المنهج (RAG - Google Colab):\n"];
+  PHASES.forEach(p => {
+    lines.push("▪ " + p.title);
+    p.tasks.forEach(t => {
+      total++;
+      const isDone = !!state[t.id];
+      if (isDone) done++;
+      lines.push((isDone ? "  ✅ " : "  ⬜ ") + t.text);
+    });
+    lines.push("");
+  });
+  const pct = Math.round((done / total) * 100);
+  lines.splice(1, 0, `نسبة الإنجاز: ${pct}% (${done} من ${total})\n`);
+  const reportText = lines.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(reportText).then(() => showToast("تم نسخ التقرير لمشاركته!"));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = reportText;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast("تم نسخ التقرير!");
+  }
+}
+
+function resetAll() {
+  if (confirm("متأكد إنك عايز تمسح كل علامات الصح وتبدأ من الصفر؟")) {
+    state = {};
+    saveState();
+    render();
+    showToast("تم تصفير القائمة");
+  }
+}
+
+function render() {
+  const container = document.getElementById('phases-container');
+  container.innerHTML = '';
+  let totalTasks = 0;
+  let completedTasks = 0;
+
+  PHASES.forEach((phase, idx) => {
+    const phaseTotal = phase.tasks.length;
+    const phaseDone = phase.tasks.filter(t => !!state[t.id]).length;
+    totalTasks += phaseTotal;
+    completedTasks += phaseDone;
+
+    const filteredTasks = phase.tasks.filter(t => {
+      if (currentFilter === 'done') return !!state[t.id];
+      if (currentFilter === 'pending') return !state[t.id];
+      return true;
+    });
+
+    if (filteredTasks.length === 0) return;
+
+    const card = document.createElement('div');
+    card.className = 'phase-card' + (phaseDone === phaseTotal ? ' completed-phase' : '');
+
+    const header = document.createElement('div');
+    header.className = 'phase-header';
+    header.onclick = () => togglePhase(idx);
+    header.innerHTML = `
+      <span class="phase-title">${phase.title}</span>
+      <div class="phase-meta">
+        <span class="phase-count">${phaseDone}/${phaseTotal}</span>
+        <span>${collapsed[idx] ? '◀' : '▼'}</span>
+      </div>
+    `;
+    card.appendChild(header);
+
+    const list = document.createElement('div');
+    list.className = 'task-list' + (collapsed[idx] ? ' hidden' : '');
+
+    filteredTasks.forEach(task => {
+      const isDone = !!state[task.id];
+      const item = document.createElement('div');
+      item.className = 'task-item' + (isDone ? ' done' : '');
+      item.onclick = () => toggleTask(task.id);
+      item.innerHTML = `
+        <div class="checkbox">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div class="task-text">${task.text}</div>
+      `;
+      list.appendChild(item);
+    });
+
+    card.appendChild(list);
+    container.appendChild(card);
+  });
+
+  const pct = totalTasks ? Math.round((completedTasks / totalTasks) * 100) : 0;
+  document.getElementById('progress-label').textContent = `${completedTasks} من ${totalTasks} مهمة مكتملة`;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+}
+
+document.getElementById('project-notes').value = localStorage.getItem('omar_rag_notes_v1') || '';
+render();
+</script>
+</body>
+</html>
